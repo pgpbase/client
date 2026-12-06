@@ -185,6 +185,10 @@ const ServerSettings = () => {
             <Kb.Button label={`Use ${instanceLabel(found.instance)} and restart`} onClick={onUse} />
           </Kb.Box2>
         ) : null}
+        <Kb.Text type="BodySmall">
+          pgpbase is an independent app built from the open-source Keybase client. It is not affiliated
+          with or endorsed by Keybase, Inc. or Zoom.
+        </Kb.Text>
       </Kb.Box2>
     </Kb.ScrollView>
   )

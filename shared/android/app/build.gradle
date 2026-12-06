@@ -90,7 +90,7 @@ android {
     namespace = "io.keybase.ossifrage"
     defaultConfig {
         // Own id so it installs beside the official app.
-        applicationId "io.keybase.ossifrage.custom"
+        applicationId "org.pgpbase.client"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode kbVersionCode

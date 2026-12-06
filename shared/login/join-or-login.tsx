@@ -62,7 +62,7 @@ const Intro = () => {
         <Kb.Box2 direction="vertical" fullWidth={true} gap="small" alignItems="center">
           <Kb.ImageIcon type="icon-keybase-logo-64" />
           <Kb.Text type="HeaderBig" style={styles.text}>
-            Join Keybase
+            Welcome
           </Kb.Text>
         </Kb.Box2>
         <Kb.ButtonBar direction="column" fullWidth={isMobile} style={styles.buttonBar}>

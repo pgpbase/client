@@ -1857,6 +1857,11 @@ func (e *Env) GetStoredSecretServiceBaseName() string {
 }
 
 func (e *Env) GetStoredSecretServiceName() string {
+	// Set per server by the mobile custom-instances build (go/bind), so
+	// each server's stored secrets live under their own service name.
+	if s := os.Getenv("KEYBASE_STORED_SECRET_SERVICE"); s != "" {
+		return s
+	}
 	serviceName := e.GetStoredSecretServiceBaseName()
 	if e.Test.Devel {
 		// Append DevelName so that tests won't clobber each

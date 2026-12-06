@@ -1,15 +1,10 @@
-import com.github.triplet.gradle.androidpublisher.ResolutionStrategy
-
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
-apply plugin: 'com.github.triplet.play'
 
 // KB: app version
-def VERSION_NAME = "6.7.1"
+def VERSION_NAME = "6.7.1-custom.1"
 
-// KB: local-build fallback only. Publishing via the play plugin (ResolutionStrategy.AUTO)
-// fetches the live version code from Play and increments it.
 def kbVersionCode = 10555519
 
 /**
@@ -94,7 +89,8 @@ android {
 
     namespace = "io.keybase.ossifrage"
     defaultConfig {
-        applicationId "io.keybase.ossifrage"
+        // Own id so it installs beside the official app.
+        applicationId "io.keybase.ossifrage.custom"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode kbVersionCode
@@ -104,12 +100,22 @@ android {
         multiDexEnabled = true
     }
 
+    // Release signing comes from a properties file outside the repo:
+    // ./gradlew assembleRelease -PkbSigningProps=/path/to/signing.properties
+    // (keys KB_RELEASE_STORE_FILE, KB_RELEASE_KEY_ALIAS, KB_RELEASE_STORE_PASSWORD,
+    // KB_RELEASE_KEY_PASSWORD). Without it, release builds use the debug key.
+    def signingProps = new Properties()
+    if (findProperty('kbSigningProps')) {
+        file(findProperty('kbSigningProps')).withInputStream { signingProps.load(it) }
+    }
     signingConfigs {
         release {
-            storeFile file(KB_RELEASE_STORE_FILE)
-            storePassword KB_RELEASE_STORE_PASSWORD
-            keyAlias KB_RELEASE_KEY_ALIAS
-            keyPassword KB_RELEASE_KEY_PASSWORD
+            if (signingProps['KB_RELEASE_STORE_FILE']) {
+                storeFile file(signingProps['KB_RELEASE_STORE_FILE'])
+                storePassword signingProps['KB_RELEASE_STORE_PASSWORD']
+                keyAlias signingProps['KB_RELEASE_KEY_ALIAS']
+                keyPassword signingProps['KB_RELEASE_KEY_PASSWORD']
+            }
         }
     }
 
@@ -120,6 +126,8 @@ android {
             }
         }
         release {
+            // Without -PkbSigningProps the build fails rather than signing with
+            // a debug key that later releases could not update.
             signingConfig = signingConfigs.release
             minifyEnabled enableMinifyInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
@@ -145,11 +153,6 @@ android {
         }
     }
 
-   play {
-       track = 'internal'
-       serviceAccountCredentials = file(KB_SERVICE_ACCT_JSON)
-       resolutionStrategy = ResolutionStrategy.AUTO
-   }
 }
 
 dependencies {
@@ -174,7 +177,3 @@ dependencies {
     testImplementation "junit:junit:4.13.2"
 }
 
-// This requires a google-services.json file locally.  Drop it in
-// android/app/src/debug/google-services.json
-// android/app/src/releaseUnsigned/google-services.json
-apply plugin: 'com.google.gms.google-services'

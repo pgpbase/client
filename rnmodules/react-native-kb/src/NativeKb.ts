@@ -78,6 +78,9 @@ export interface Spec extends TurboModule {
   ackIncomingShare(id: number): void
   setEnablePasteImage(enabled: boolean): void
   clearLocalLogs(): Promise<void>
+  // Android only: relaunches the app in a fresh process. The Go service reads
+  // its server config once per process, so switching servers needs this.
+  restartApp(): void
   // the last state onAppLifecycle carried, including one sent before JS listened
   getAppLifecycleState(): string
   // iOS only. Idempotent; the watch keeps running in the background until stopped.

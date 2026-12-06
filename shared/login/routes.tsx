@@ -193,6 +193,11 @@ export const newRoutes = defineRouteMap({
     getOptions: {title: 'Account reset'},
     screen: React.lazy(async () => import('./reset/password-known')),
   },
+  // A screen, not a modal: native mounts modals only when logged in.
+  serverSettings: {
+    getOptions: {title: 'Server'},
+    screen: React.lazy(async () => import('./server-settings')),
+  },
   resetWaiting: C.makeScreen(React.lazy(async () => import('./reset/waiting')), {
     getOptions: {headerLeft: () => null, title: 'Account reset'},
   }),

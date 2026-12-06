@@ -4,6 +4,7 @@ import * as T from '@/constants/types'
 import * as React from 'react'
 import * as TestIDs from '@/tests/e2e/shared/test-ids'
 import {ProxySettings} from './proxy'
+import {instanceLabel, readCustomInstance} from '@/login/server-settings'
 import {processorProfileInProgressKey, traceInProgressKey} from '@/constants/waiting-keys'
 import {useConfigState} from '@/stores/config'
 import {useShellState} from '@/stores/shell'
@@ -285,10 +286,32 @@ const Advanced = () => {
           >
             <ProxySettings />
           </Kb.Box2>
+          {isAndroid ? <ServerRow /> : null}
           <Developer />
         </Kb.Box2>
       </Kb.ScrollView>
     </Kb.KeyboardAvoidingView2>
+  )
+}
+
+// Each server keeps its own data and logins on the device, so switching
+// doesn't need a logout.
+const ServerRow = () => {
+  const styles = useStyles()
+  const [label] = React.useState(() => instanceLabel(readCustomInstance()))
+  const onChange = () => C.Router2.navigateAppend({name: 'settingsServer', params: {}})
+  return (
+    <>
+      <Kb.Divider style={styles.proxyDivider} />
+      <Kb.Box2 direction="vertical" fullWidth={true} style={styles.section}>
+        <Kb.Text type="Body">
+          Server: {label}{' '}
+          <Kb.Text type="BodyPrimaryLink" onClick={onChange}>
+            Change
+          </Kb.Text>
+        </Kb.Text>
+      </Kb.Box2>
+    </>
   )
 }
 

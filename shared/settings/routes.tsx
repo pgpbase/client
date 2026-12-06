@@ -76,6 +76,10 @@ export const sharedNewRoutes = defineRouteMap({
     getOptions: isMobile ? {title: 'Advanced'} : undefined,
     screen: React.lazy(async () => import('./advanced')),
   },
+  settingsServer: {
+    getOptions: {title: 'Server'},
+    screen: React.lazy(async () => import('@/login/server-settings')),
+  },
   [Settings.settingsArchiveTab]: {
     getOptions: isMobile ? {title: 'Backup'} : undefined,
     screen: React.lazy(async () => import('./archive')),

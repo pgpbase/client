@@ -5,6 +5,7 @@ import * as Kb from '@/common-adapters'
 import {InfoIcon} from '@/signup/common'
 import useRequestAutoInvite from '@/signup/use-request-auto-invite'
 import {startProvision} from '@/provision/flow'
+import {instanceLabel, readCustomInstance} from './server-settings'
 
 const Intro = () => {
   const styles = useStyles()
@@ -24,6 +25,10 @@ const Intro = () => {
   const showProxySettings = () => {
     C.Router2.navigateAppend({name: 'proxySettingsModal', params: {}})
   }
+  const showServerSettings = () => {
+    C.Router2.navigateAppend({name: 'serverSettings', params: {}})
+  }
+  const [serverLabel] = React.useState(() => (isAndroid ? instanceLabel(readCustomInstance()) : ''))
   const [showing, setShowing] = React.useState(true)
   Kb.useInterval(loadIsOnline, showing ? 5000 : undefined)
 
@@ -72,6 +77,14 @@ const Intro = () => {
             />
           )}
         </Kb.ButtonBar>
+        {isAndroid ? (
+          <Kb.Text type="BodySmall" center={true}>
+            Server: {serverLabel}{' '}
+            <Kb.Text type="BodySmallPrimaryLink" onClick={showServerSettings}>
+              Change
+            </Kb.Text>
+          </Kb.Text>
+        ) : null}
       </Kb.Box2>
     </Kb.Box2>
   )

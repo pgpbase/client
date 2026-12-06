@@ -221,6 +221,10 @@ export const clearLocalLogs = (): Promise<void> => {
   return Kb.clearLocalLogs()
 }
 
+export const restartApp = (): void => {
+  Kb.restartApp()
+}
+
 const KBC = Kb.getTypedConstants()
 export const androidIsDeviceSecure: boolean = KBC.androidIsDeviceSecure
 export const androidIsTestDevice: boolean = KBC.androidIsTestDevice

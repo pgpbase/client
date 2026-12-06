@@ -355,6 +355,29 @@ func Init(homeDir, mobileSharedHome, logFile, runModeStr string,
 		log("Go: Init complete: %v err: %v", time.Since(begin), err)
 	}()
 
+	baseHomeDir := homeDir
+	ci, ciErr := loadCustomInstance(homeDir)
+	if ciErr != nil {
+		log("Go: custom server config set aside, using keybase.io: %s", ciErr)
+		setAside(homeDir)
+	}
+	if ci != nil {
+		log("Go: custom server %q at %s", ci.Name, ci.API)
+		ci.applyEnv()
+		runModeStr = string(libkb.DevelRunMode)
+		homeDir = ci.homeDir(homeDir)
+		if mobileSharedHome != "" {
+			mobileSharedHome = ci.homeDir(mobileSharedHome)
+		}
+		if logFile != "" {
+			logFile = filepath.Join(ci.homeDir(filepath.Dir(logFile)), filepath.Base(logFile))
+			if err := os.MkdirAll(filepath.Dir(logFile), 0o700); err != nil {
+				return err
+			}
+			captureStderr(logFile)
+		}
+	}
+
 	// Buffer for the conn.Read. Bytes cross the bridge raw and the
 	// framed-msgpack transport tolerates arbitrary chunking, so the size is
 	// just a throughput knob.
@@ -423,6 +446,17 @@ func Init(homeDir, mobileSharedHome, logFile, runModeStr string,
 	if err = kbCtx.Configure(config, usage); err != nil {
 		log("failed to configure: %s", err)
 		return err
+	}
+	if ci != nil {
+		if err = ci.writeBundledCAs(kbCtx); err != nil {
+			log("failed to pin custom server CA: %s", err)
+			setAside(baseHomeDir)
+			return err
+		}
+		// Configure built the API client before the CA was in the config.
+		if err = kbCtx.ConfigureAPI(); err != nil {
+			return err
+		}
 	}
 	// Configure pointed fd 2 at the service log; point it back at the
 	// dedicated capture file so crash tracebacks stay in one small file
@@ -497,6 +531,9 @@ func Init(homeDir, mobileSharedHome, logFile, runModeStr string,
 		// before KBFS-on-mobile is ready.
 		kbfsParams.Debug = true                         // false
 		kbfsParams.Mode = libkbfs.InitConstrainedString // libkbfs.InitMinimalString
+		if ci != nil {
+			ci.applyKBFS(&kbfsParams)
+		}
 		if _, err = libkbfs.Init(
 			context.Background(), kbfsCtx, kbfsParams, serviceCn{}, nil,
 			kbCtx.Log); err != nil {

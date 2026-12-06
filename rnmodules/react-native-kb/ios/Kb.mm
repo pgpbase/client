@@ -1031,6 +1031,10 @@ RCT_EXPORT_METHOD(stopLocationWatch) {
   [[Kb locationWatcher] stop];
 }
 
+// Android only; iOS apps may not relaunch themselves.
+RCT_EXPORT_METHOD(restartApp) {
+}
+
 - (void)handleHardwareKeyPressed:(NSNotification *)notification {
   NSString *keyName = notification.userInfo[@"pressedKey"];
   if (keyName && [self canEmit]) {

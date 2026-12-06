@@ -92,6 +92,16 @@ class KbModule(reactContext: ReactApplicationContext?) : KbSpec(reactContext), T
     }
 
     @ReactMethod
+    override fun restartApp() {
+        val launch = reactContext.packageManager.getLaunchIntentForPackage(reactContext.packageName) ?: return
+        val component = launch.component ?: return
+        // The activity start is still pending when this process exits, so the
+        // system brings the app up again in a new process.
+        reactContext.startActivity(Intent.makeRestartActivityTask(component))
+        Runtime.getRuntime().exit(0)
+    }
+
+    @ReactMethod
     override fun setEnablePasteImage(enabled: Boolean) {
         // not used
     }
@@ -105,7 +115,10 @@ class KbModule(reactContext: ReactApplicationContext?) : KbSpec(reactContext), T
      */
     private fun getBuildConfigValue(fieldName: String): Any?  {
         try {
-            val clazz: Class<*> = Class.forName("${reactContext.packageName}.BuildConfig")
+            // BuildConfig lives in the app's namespace, which is not the package
+            // name once an applicationIdSuffix or another applicationId is set.
+            val namespace = reactContext.applicationContext.javaClass.`package`?.name ?: reactContext.packageName
+            val clazz: Class<*> = Class.forName("$namespace.BuildConfig")
             val field = clazz.getField(fieldName)
             return field.get(null)
         } catch (e: ClassNotFoundException) {
